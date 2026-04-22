@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rajan Vishwakarma · Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --phone-w: 320px;
+  --phone-h: 650px;
+  --accent: #4fc3f7;
+  --accent2: #81c784;
+  --warn: #ffb74d;
+  --pink: #f48fb1;
+  --purple: #ce93d8;
+  --text: #e8eaf6;
+  --muted: #78909c;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  font-family: 'Roboto', sans-serif;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+
+/* Ambient blobs */
+.blob { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+.blob1 { width:500px;height:500px;background:rgba(79,195,247,0.06);top:-150px;left:-150px; animation:bf 9s ease-in-out infinite alternate; }
+.blob2 { width:400px;height:400px;background:rgba(129,199,132,0.05);bottom:-100px;right:-100px; animation:bf 7s ease-in-out infinite alternate-reverse; }
+.blob3 { width:300px;height:300px;background:rgba(206,147,216,0.04);top:50%;left:50%;transform:translate(-50%,-50%); animation:bf 11s ease-in-out infinite alternate; }
+@keyframes bf { from{transform:translate(0,0)} to{transform:translate(30px,40px)} }
+
+/* Page header */
+.page-header {
+  position: fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 18px 40px;
+}
+.page-logo { font-family:'Nunito',sans-serif; font-weight:900; font-size:20px; color:var(--text); }
+.page-logo span { color:var(--accent); }
+.page-hint {
+  font-family:'Roboto Mono',monospace; font-size:11px; color:var(--muted);
+  letter-spacing:0.08em; animation:pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+/* ── PHONE ── */
+.phone-wrap {
+  position:relative; z-index:10;
+  opacity:0; animation:phoneIn 0.9s cubic-bezier(0.34,1.56,0.64,1) 0.2s forwards;
+  display:flex; flex-direction:column; align-items:center;
+}
+@keyframes phoneIn { from{opacity:0;transform:translateY(60px) scale(0.85)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+.phone {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  background: linear-gradient(160deg,#1c1c2e 0%,#111120 60%,#0c0c1a 100%);
+  border-radius: 46px;
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.07),
+    0 0 0 2px #0a0a12,
+    0 0 0 10px #111118,
+    0 0 0 11px rgba(255,255,255,0.04),
+    0 50px 130px rgba(0,0,0,0.85),
+    0 0 80px rgba(79,195,247,0.05);
+  overflow: visible;
+}
+
+/* Volume/power buttons */
+.phone::before {
+  content:''; position:absolute; right:-12px; top:130px;
+  width:4px; height:58px;
+  background:linear-gradient(180deg,#22223a,#2a2a3e);
+  border-radius:0 3px 3px 0;
+  box-shadow:0 34px 0 #22223a, 0 52px 0 #22223a;
+}
+.phone::after {
+  content:''; position:absolute; left:-12px; top:110px;
+  width:4px; height:44px;
+  background:linear-gradient(180deg,#22223a,#2a2a3e);
+  border-radius:3px 0 0 3px;
+}
+
+/* Screen */
+.screen {
+  position:absolute; top:14px; left:12px; right:12px; bottom:14px;
+  border-radius:36px; overflow:hidden; background:#050508;
+}
+
+/* Punch-hole */
+.camera-hole {
+  position:absolute; top:15px; left:50%; transform:translateX(-50%);
+  width:11px; height:11px; background:#000; border-radius:50%; z-index:100;
+  box-shadow:0 0 0 2px rgba(255,255,255,0.04), inset 0 0 4px rgba(79,195,247,0.4);
+}
+
+/* Status bar */
+.status-bar {
+  position:absolute; top:0; left:0; right:0; height:32px; z-index:90;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 18px 0 16px;
+  background:rgba(5,5,8,0.6); backdrop-filter:blur(10px);
+}
+.status-time { font-family:'Roboto',sans-serif; font-weight:500; font-size:12px; color:#fff; }
+.status-icons { display:flex; gap:4px; align-items:center; }
+.status-icons svg { width:13px; height:13px; fill:#fff; opacity:0.85; }
+
+/* ── HOME SCREEN ── */
+.home-screen {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  background:linear-gradient(160deg,#0d1b2a 0%,#090f1e 50%,#060b14 100%);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.home-screen::before {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background:
+    linear-gradient(rgba(79,195,247,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(79,195,247,0.025) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.home-screen.hidden { opacity:0; transform:scale(0.93); pointer-events:none; }
+
+.home-top { padding:38px 0 12px; text-align:center; }
+.home-time-big {
+  font-family:'Nunito',sans-serif; font-weight:200;
+  font-size:56px; color:#fff; line-height:1; letter-spacing:-3px;
+}
+.home-date-str { font-size:12px; color:rgba(255,255,255,0.45); margin-top:4px; letter-spacing:0.05em; }
+.home-owner { font-family:'Nunito',sans-serif; font-size:11px; font-weight:800; color:rgba(79,195,247,0.75); margin-top:3px; letter-spacing:0.12em; }
+
+/* App grid */
+.app-grid {
+  flex:1; display:grid; grid-template-columns:repeat(4,1fr);
+  gap:2px; padding:8px 10px; align-content:start;
+}
+.app-icon {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:8px 2px; cursor:pointer; border-radius:14px;
+  transition:transform 0.12s, background 0.15s;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+.app-icon:active { transform:scale(0.86); }
+.app-icon:hover { background:rgba(255,255,255,0.05); }
+
+.icon-box {
+  width:52px; height:52px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; position:relative; overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,0,0,0.5);
+  transition:transform 0.15s, box-shadow 0.15s;
+}
+.app-icon:hover .icon-box { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.08); }
+
+.icon-label {
+  font-size:10px; color:rgba(255,255,255,0.82); font-weight:500;
+  text-align:center; font-family:'Roboto',sans-serif;
+  text-shadow:0 1px 4px rgba(0,0,0,0.9);
+  white-space:nowrap; max-width:60px; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* Dock */
+.dock {
+  margin:0 14px 12px; background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(24px); border-radius:26px;
+  border:1px solid rgba(255,255,255,0.07);
+  padding:8px 6px; display:flex; justify-content:space-around;
+}
+
+/* Home indicator */
+.home-indicator { height:22px; display:flex; align-items:center; justify-content:center; }
+.home-bar { width:80px; height:4px; background:rgba(255,255,255,0.2); border-radius:2px; }
+
+/* ── APP SCREEN ── */
+.app-screen {
+  position:absolute; inset:0; display:none; flex-direction:column;
+  opacity:0; transform:scale(1.06) translateY(24px);
+  transition:opacity 0.32s cubic-bezier(0.4,0,0.2,1), transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  border-radius:36px; overflow:hidden;
+}
+.app-screen.open { opacity:1; transform:scale(1) translateY(0); }
+
+/* App topbar */
+.app-topbar {
+  display:flex; align-items:center; gap:10px;
+  padding:36px 14px 10px; flex-shrink:0;
+}
+.back-btn {
+  width:32px; height:32px; border-radius:50%;
+  background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; transition:background 0.15s; flex-shrink:0;
+}
+.back-btn:hover { background:rgba(255,255,255,0.2); }
+.app-topbar-title { font-family:'Nunito',sans-serif; font-weight:800; font-size:18px; color:#fff; flex:1; }
+.app-topbar-icon { font-size:20px; }
+
+/* App content */
+.app-content { flex:1; overflow-y:auto; padding:4px 14px 14px; scrollbar-width:none; }
+.app-content::-webkit-scrollbar { display:none; }
+
+/* ── ICON GRADIENTS ── */
+.icon-about    { background:linear-gradient(135deg,#1565c0,#0d47a1); }
+.icon-skills   { background:linear-gradient(135deg,#2e7d32,#1b5e20); }
+.icon-exp      { background:linear-gradient(135deg,#6a1b9a,#4a148c); }
+.icon-proj     { background:linear-gradient(135deg,#e65100,#bf360c); }
+.icon-edu      { background:linear-gradient(135deg,#00838f,#006064); }
+.icon-contact  { background:linear-gradient(135deg,#ad1457,#880e4f); }
+.icon-github   { background:linear-gradient(135deg,#263238,#37474f); }
+.icon-linkedin { background:linear-gradient(135deg,#0277bd,#01579b); }
+
+/* ── APP THEMES & COMPONENTS ── */
+
+/* ABOUT */
+.app-about { background:linear-gradient(160deg,#0d1b2a 0%,#070e1c 100%); }
+.about-avatar {
+  width:70px; height:70px; border-radius:50%;
+  background:linear-gradient(135deg,#4fc3f7,#81c784);
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; margin:0 auto 10px;
+  box-shadow:0 0 0 3px rgba(79,195,247,0.25),0 8px 24px rgba(0,0,0,0.4);
+}
+.about-name { font-family:'Nunito',sans-serif; font-weight:900; font-size:18px; color:#fff; text-align:center; }
+.about-role { font-size:10px; color:var(--accent); text-align:center; letter-spacing:0.1em; margin-bottom:14px; }
+.stat-row { display:flex; gap:7px; margin-bottom:10px; }
+.stat-chip { flex:1; background:rgba(79,195,247,0.08); border:1px solid rgba(79,195,247,0.18); border-radius:12px; padding:10px 6px; text-align:center; }
+.stat-chip-num { font-family:'Nunito',sans-serif; font-weight:900; font-size:22px; color:var(--accent); line-height:1; }
+.stat-chip-label { font-size:8px; color:var(--muted); letter-spacing:0.06em; margin-top:2px; }
+.mini-card { background:rgba(255,255,255,0.05); border-radius:12px; padding:12px; margin-bottom:9px; border:1px solid rgba(255,255,255,0.05); }
+.mini-card-title { font-family:'Roboto Mono',monospace; font-size:9px; color:var(--accent); letter-spacing:0.12em; margin-bottom:7px; }
+.mini-card p { font-size:11px; color:rgba(255,255,255,0.65); line-height:1.7; }
+.mini-card p span { color:var(--accent); }
+
+/* SKILLS */
+.app-skills { background:linear-gradient(160deg,#0e1a0e 0%,#081208 100%); }
+.skill-section { margin-bottom:13px; }
+.skill-section-title { font-family:'Roboto Mono',monospace; font-size:9px; color:var(--accent2); letter-spacing:0.14em; margin-bottom:7px; text-transform:uppercase; }
+.skill-chips { display:flex; flex-wrap:wrap; gap:5px; }
+.skill-chip { background:rgba(129,199,132,0.08); border:1px solid rgba(129,199,132,0.18); border-radius:20px; padding:3px 9px; font-size:10px; color:rgba(255,255,255,0.75); }
+.skill-chip.hot { background:rgba(129,199,132,0.18); border-color:rgba(129,199,132,0.4); color:var(--accent2); font-weight:500; }
+.skill-bar-row { margin-bottom:9px; }
+.skill-bar-label { display:flex; justify-content:space-between; font-size:10px; color:rgba(255,255,255,0.65); margin-bottom:4px; }
+.skill-bar-track { height:4px; background:rgba(255,255,255,0.07); border-radius:2px; overflow:hidden; }
+.skill-bar-fill { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--accent2),#4caf50); }
+
+/* EXPERIENCE */
+.app-experience { background:linear-gradient(160deg,#180e20 0%,#100812 100%); }
+.exp-card { background:rgba(255,255,255,0.04); border-radius:14px; padding:13px; margin-bottom:9px; border:1px solid rgba(206,147,216,0.13); position:relative; overflow:hidden; }
+.exp-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--purple); }
+.exp-card-role { font-family:'Nunito',sans-serif; font-weight:800; font-size:12px; color:#fff; margin-bottom:2px; }
+.exp-card-company { font-size:11px; color:var(--purple); margin-bottom:3px; }
+.exp-card-period { font-family:'Roboto Mono',monospace; font-size:8px; color:var(--muted); letter-spacing:0.08em; margin-bottom:7px; }
+.exp-bullets { list-style:none; }
+.exp-bullets li { font-size:10px; color:rgba(255,255,255,0.6); line-height:1.6; padding-left:11px; position:relative; margin-bottom:2px; }
+.exp-bullets li::before { content:'▸'; position:absolute; left:0; color:var(--purple); font-size:9px; }
+
+/* PROJECTS */
+.app-projects { background:linear-gradient(160deg,#1a100a 0%,#110a06 100%); }
+.proj-card { background:rgba(255,183,77,0.05); border-radius:14px; padding:13px; margin-bottom:9px; border:1px solid rgba(255,183,77,0.13); }
+.proj-num { font-family:'Nunito',sans-serif; font-weight:900; font-size:28px; color:rgba(255,183,77,0.1); line-height:1; margin-bottom:-6px; }
+.proj-type { font-size:8px; color:var(--warn); letter-spacing:0.1em; margin-bottom:4px; }
+.proj-name { font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:#fff; margin-bottom:4px; }
+.proj-desc { font-size:10px; color:rgba(255,255,255,0.55); line-height:1.65; margin-bottom:7px; }
+.proj-tags { display:flex; flex-wrap:wrap; gap:4px; }
+.proj-tag { background:rgba(255,183,77,0.08); border:1px solid rgba(255,183,77,0.2); border-radius:6px; padding:2px 6px; font-size:8px; color:var(--warn); font-family:'Roboto Mono',monospace; }
+
+/* EDUCATION */
+.app-education { background:linear-gradient(160deg,#0a1020 0%,#060a16 100%); }
+.edu-card { background:rgba(79,195,247,0.06); border-radius:14px; padding:14px; margin-bottom:9px; border:1px solid rgba(79,195,247,0.13); }
+.edu-year-badge { background:rgba(79,195,247,0.13); border-radius:20px; padding:3px 10px; display:inline-block; font-family:'Roboto Mono',monospace; font-size:9px; color:var(--accent); margin-bottom:9px; }
+.edu-degree-title { font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:#fff; margin-bottom:4px; line-height:1.3; }
+.edu-school-name { font-size:10px; color:rgba(255,255,255,0.5); line-height:1.55; }
+
+/* CONTACT */
+.app-contact { background:linear-gradient(160deg,#100a18 0%,#080610 100%); }
+.contact-avail { background:rgba(129,199,132,0.1); border:1px solid rgba(129,199,132,0.25); border-radius:12px; padding:10px 14px; text-align:center; margin-bottom:12px; }
+.avail-dot { display:inline-block; width:7px; height:7px; background:var(--accent2); border-radius:50%; margin-right:6px; animation:blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.avail-text { font-size:12px; color:var(--accent2); font-weight:600; }
+.contact-item { display:flex; align-items:center; gap:11px; background:rgba(255,255,255,0.04); border-radius:12px; padding:11px 12px; margin-bottom:7px; border:1px solid rgba(244,143,177,0.1); cursor:pointer; transition:background 0.15s,border-color 0.15s; }
+.contact-item:hover { background:rgba(244,143,177,0.07); border-color:rgba(244,143,177,0.25); }
+.c-icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.c-label { font-size:9px; color:var(--muted); margin-bottom:2px; letter-spacing:0.08em; }
+.c-val { font-size:12px; color:#fff; font-weight:500; }
+
+/* Ripple */
+@keyframes rippleAnim { to { transform:scale(4); opacity:0; } }
+.ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,0.18); transform:scale(0); animation:rippleAnim 0.5s linear; pointer-events:none; }
+
+/* Bottom name tag */
+.name-tag { margin-top:14px; font-family:'Roboto Mono',monospace; font-size:11px; color:rgba(255,255,255,0.2); letter-spacing:0.12em; z-index:10; }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="page-header">
+  <div class="page-logo">Rajan<span>.</span>dev</div>
+  <div class="page-hint">↓ tap an app to explore the portfolio</div>
+</div>
+
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="screen" id="mainScreen">
+
+      <div class="camera-hole"></div>
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <div class="status-time" id="statusTime">9:41</div>
+        <div class="status-icons">
+          <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <!-- HOME SCREEN -->
+      <div class="home-screen" id="homeScreen">
+        <div class="home-top">
+          <div class="home-time-big" id="homeClock">9:41</div>
+          <div class="home-date-str" id="homeDate">Wednesday, April 22</div>
+          <div class="home-owner">RAJAN VISHWAKARMA</div>
+        </div>
+
+        <div class="app-grid">
+          <div class="app-icon" onclick="openApp('about')">
+            <div class="icon-box icon-about">👤</div>
+            <div class="icon-label">About</div>
+          </div>
+          <div class="app-icon" onclick="openApp('skills')">
+            <div class="icon-box icon-skills">⚙️</div>
+            <div class="icon-label">Skills</div>
+          </div>
+          <div class="app-icon" onclick="openApp('experience')">
+            <div class="icon-box icon-exp">💼</div>
+            <div class="icon-label">Experience</div>
+          </div>
+          <div class="app-icon" onclick="openApp('projects')">
+            <div class="icon-box icon-proj">🚀</div>
+            <div class="icon-label">Projects</div>
+          </div>
+          <div class="app-icon" onclick="openApp('education')">
+            <div class="icon-box icon-edu">🎓</div>
+            <div class="icon-label">Education</div>
+          </div>
+          <div class="app-icon" onclick="openApp('contact')">
+            <div class="icon-box icon-contact">📬</div>
+            <div class="icon-label">Contact</div>
+          </div>
+          <div class="app-icon" onclick="window.open('https://github.com/rajanvishwa10','_blank')">
+            <div class="icon-box icon-github">🐙</div>
+            <div class="icon-label">GitHub</div>
+          </div>
+          <div class="app-icon" onclick="window.open('https://linkedin.com/in/rajanv049','_blank')">
+            <div class="icon-box icon-linkedin">🔗</div>
+            <div class="icon-label">LinkedIn</div>
+          </div>
+        </div>
+
+        <!-- Dock -->
+        <div class="dock">
+          <div class="app-icon" onclick="openApp('about')" style="gap:3px;">
+            <div class="icon-box icon-about" style="width:46px;height:46px;font-size:20px;">👤</div>
+            <div class="icon-label" style="font-size:9px;">About</div>
+          </div>
+          <div class="app-icon" onclick="openApp('skills')" style="gap:3px;">
+            <div class="icon-box icon-skills" style="width:46px;height:46px;font-size:20px;">⚙️</div>
+            <div class="icon-label" style="font-size:9px;">Skills</div>
+          </div>
+          <div class="app-icon" onclick="openApp('projects')" style="gap:3px;">
+            <div class="icon-box icon-proj" style="width:46px;height:46px;font-size:20px;">🚀</div>
+            <div class="icon-label" style="font-size:9px;">Projects</div>
+          </div>
+          <div class="app-icon" onclick="openApp('contact')" style="gap:3px;">
+            <div class="icon-box icon-contact" style="width:46px;height:46px;font-size:20px;">📬</div>
+            <div class="icon-label" style="font-size:9px;">Contact</div>
+          </div>
+        </div>
+
+        <div class="home-indicator"><div class="home-bar"></div></div>
+      </div>
+
+      <!-- ── ABOUT APP ── -->
+      <div class="app-screen app-about" id="app-about">
+        <div class="app-topbar">
+          <button class="back-btn" onclick="closeApp('about')">‹</button>
+          <div class="app-topbar-title">About Me</div>
+          <div class="app-topbar-icon">👤</div>
+        </div>
+        <div class="app-content">
+          <div class="about-avatar">👨‍💻</div>
+          <div class="about-name">Rajan Vishwakarma</div>
+          <div class="about-role">FULL-STACK · ANDROID + JAVA BACKEND</div>
+          <div class="stat-row">
+            <div class="stat-chip"><div class="stat-chip-num">5+</div><div class="stat-chip-label">YRS EXP</div></div>
+            <div class="stat-chip"><div class="stat-chip-num">10+</div><div class="stat-chip-label">APPS</div></div>
+            <div class="stat-chip"><div class="stat-chip-num">99%</div><div class="stat-chip-label">UPTIME</div></div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-title">// WHO_AM_I</div>
+            <p>Versatile Full-Stack Developer specializing in high-performance Android apps and robust Java backend systems. Based in New Delhi, India.</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-title">// CURRENT_ROLE</div>
+            <p>Lead Mobile & Backend Engineer at <span>Arramton Infotech Pvt. Ltd.</span> — leading 6+ engineers, owning architecture, CI/CD, and production deployments.</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-title">// SUPERPOWER</div>
+            <p>Dual-stack engineer — equally comfortable building a Kotlin Android app with Jetpack Compose or designing a Spring Boot microservice with MySQL on AWS.</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-title">// CONTACT</div>
+            <p>📧 rajanvishwa10@gmail.com<br>📱 +91 9930720049<br>📍 New Delhi / Mumbai, India</p>
+          </div>
+        </div>
+        <div class="home-indicator"><div class="home-bar" style="background:rgba(255,255,255,0.12)"></div></div>
+      </div>
+
+      <!-- ── SKILLS APP ── -->
+      <div class="app-screen app-skills" id="app-skills">
+        <div class="app-topbar">
+          <button class="back-btn" onclick="closeApp('skills')">‹</button>
+          <div class="app-topbar-title">Skills</div>
+          <div class="app-topbar-icon">⚙️</div>
+        </div>
+        <div class="app-content">
+          <div class="skill-section">
+            <div class="skill-section-title">Languages</div>
+            <div class="skill-chips">
+              <span class="skill-chip hot">Java</span><span class="skill-chip hot">Kotlin</span>
+              <span class="skill-chip">Python</span><span class="skill-chip">PHP</span>
+              <span class="skill-chip">SQL</span><span class="skill-chip">C++</span>
+            </div>
+          </div>
+          <div class="skill-section">
+            <div class="skill-section-title">Android</div>
+            <div class="skill-chips">
+              <span class="skill-chip hot">Android SDK</span><span class="skill-chip hot">Jetpack</span>
+              <span class="skill-chip">Compose</span><span class="skill-chip hot">MVVM</span>
+              <span class="skill-chip">Hilt</span><span class="skill-chip">Coroutines</span>
+              <span class="skill-chip">Flow</span><span class="skill-chip">Retrofit</span><span class="skill-chip">Room</span>
+            </div>
+          </div>
+          <div class="skill-section">
+            <div class="skill-section-title">Java / Backend</div>
+            <div class="skill-chips">
+              <span class="skill-chip hot">Spring Boot</span><span class="skill-chip hot">Hibernate</span>
+              <span class="skill-chip">Spring Security</span><span class="skill-chip">JPA</span>
+              <span class="skill-chip">REST APIs</span><span class="skill-chip">JUnit 5</span><span class="skill-chip">Mockito</span>
+            </div>
+          </div>
+          <div class="skill-section">
+            <div class="skill-section-title">Proficiency</div>
+            <div class="skill-bar-row">
+              <div class="skill-bar-label"><span>Android (Kotlin/Java)</span><span style="color:var(--accent2)">95%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div>
+            </div>
+            <div class="skill-bar-row">
+              <div class="skill-bar-label"><span>Spring Boot / Java</span><span style="color:var(--accent2)">85%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" style="width:85%"></div></div>
+            </div>
+            <div class="skill-bar-row">
+              <div class="skill-bar-label"><span>MySQL / PostgreSQL</span><span style="color:var(--accent2)">82%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" style="width:82%"></div></div>
+            </div>
+            <div class="skill-bar-row">
+              <div class="skill-bar-label"><span>Firebase</span><span style="color:var(--accent2)">90%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div>
+            </div>
+            <div class="skill-bar-row">
+              <div class="skill-bar-label"><span>AWS / DevOps</span><span style="color:var(--accent2)">75%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill" style="width:75%"></div></div>
+            </div>
+          </div>
+          <div class="skill-section">
+            <div class="skill-section-title">Cloud & Tools</div>
+            <div class="skill-chips">
+              <span class="skill-chip hot">AWS EC2/S3/RDS</span><span class="skill-chip">Jenkins</span>
+              <span class="skill-chip">Docker</span><span class="skill-chip">Git</span>
+              <span class="skill-chip">JIRA</span><span class="skill-chip">Firebase</span><span class="skill-chip">Swagger</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-indicator"><div class="home-bar" style="background:rgba(255,255,255,0.12)"></div></div>
+      </div>
+
+      <!-- ── EXPERIENCE APP ── -->
+      <div class="app-screen app-experience" id="app-experience">
+        <div class="app-topbar">
+          <button class="back-btn" onclick="closeApp('experience')">‹</button>
+          <div class="app-topbar-title">Experience</div>
+          <div class="app-topbar-icon">💼</div>
+        </div>
+        <div class="app-content">
+          <div class="exp-card">
+            <div class="exp-card-role">Lead Mobile & Backend Engineer</div>
+            <div class="exp-card-company">Arramton Infotech Pvt. Ltd.</div>
+            <div class="exp-card-period">AUG 2023 – PRESENT · NEW DELHI</div>
+            <ul class="exp-bullets">
+              <li>Architected 10+ Android apps — 35% fewer bugs</li>
+              <li>Spring Boot REST APIs at sub-200ms response times</li>
+              <li>MySQL/RDS optimization — ~35% faster queries</li>
+              <li>Automated Play Store & CI/CD — 60% less effort</li>
+              <li>Led 6+ engineers across Android, iOS & backend</li>
+            </ul>
+          </div>
+          <div class="exp-card">
+            <div class="exp-card-role">Android & Backend Developer</div>
+            <div class="exp-card-company">Bars of Beauty</div>
+            <div class="exp-card-period">APR 2021 – AUG 2023 · NEW DELHI</div>
+            <ul class="exp-bullets">
+              <li>Solo full-stack: Android + Laravel API + Vue.js admin</li>
+              <li>Razorpay + ShipRocket integration</li>
+              <li>App startup time reduced ~30% via profiling</li>
+              <li>99%+ crash-free rate & API uptime maintained</li>
+            </ul>
+          </div>
+          <div class="exp-card">
+            <div class="exp-card-role">Android & Backend Developer</div>
+            <div class="exp-card-company">Stallion Digital Media</div>
+            <div class="exp-card-period">OCT 2020 – FEB 2021 · MUMBAI</div>
+            <ul class="exp-bullets">
+              <li>Built & published M.A.I.L. on Google Play Store</li>
+              <li>B2B lead marketplace for architects & designers</li>
+              <li>Full MVP delivered solo in 4 months</li>
+            </ul>
+          </div>
+          <div class="exp-card">
+            <div class="exp-card-role">Developer Intern</div>
+            <div class="exp-card-company">Universal Adventures (Remote)</div>
+            <div class="exp-card-period">AUG 2020 – OCT 2020</div>
+            <ul class="exp-bullets">
+              <li>Mr. Agent — Android CRM with Google Sheets API</li>
+              <li>Content Providers for system-level data access</li>
+            </ul>
+          </div>
+        </div>
+        <div class="home-indicator"><div class="home-bar" style="background:rgba(255,255,255,0.12)"></div></div>
+      </div>
+
+      <!-- ── PROJECTS APP ── -->
+      <div class="app-screen app-projects" id="app-projects">
+        <div class="app-topbar">
+          <button class="back-btn" onclick="closeApp('projects')">‹</button>
+          <div class="app-topbar-title">Projects</div>
+          <div class="app-topbar-icon">🚀</div>
+        </div>
+        <div class="app-content">
+          <div class="proj-card">
+            <div class="proj-num">01</div>
+            <div class="proj-type">E-COMMERCE · FULL-STACK</div>
+            <div class="proj-name">Beauty & Wellness Platform</div>
+            <div class="proj-desc">Complete B2C platform: Android app, Spring Boot REST API, MySQL DB, and Vue.js admin dashboard — built solo end-to-end with 99%+ uptime.</div>
+            <div class="proj-tags"><span class="proj-tag">Kotlin</span><span class="proj-tag">Spring Boot</span><span class="proj-tag">MySQL</span><span class="proj-tag">AWS</span><span class="proj-tag">Razorpay</span><span class="proj-tag">Firebase</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="proj-num">02</div>
+            <div class="proj-type">ANDROID · BACKEND · MULTI-CLIENT</div>
+            <div class="proj-name">Enterprise App Suite</div>
+            <div class="proj-desc">10+ client apps across fintech, marketplace & services — Kotlin Android + Spring Boot backend, automated CI/CD deployments.</div>
+            <div class="proj-tags"><span class="proj-tag">Kotlin</span><span class="proj-tag">Java</span><span class="proj-tag">Spring Boot</span><span class="proj-tag">Hilt</span><span class="proj-tag">Coroutines</span><span class="proj-tag">AWS</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="proj-num">03</div>
+            <div class="proj-type">ANDROID · B2B MARKETPLACE</div>
+            <div class="proj-name">M.A.I.L. — Lead Marketplace</div>
+            <div class="proj-desc">B2B Android app + backend API for architects and interior designers. Live on Google Play Store, delivered solo in 4 months.</div>
+            <div class="proj-tags"><span class="proj-tag">Kotlin</span><span class="proj-tag">Spring Boot</span><span class="proj-tag">Firebase Auth</span><span class="proj-tag">MySQL</span></div>
+          </div>
+          <div class="proj-card">
+            <div class="proj-num">04</div>
+            <div class="proj-type">ANDROID · CRM</div>
+            <div class="proj-name">Mr. Agent — Sales CRM</div>
+            <div class="proj-desc">Internal sales tool with Google Sheets API for real-time call logging and lead management for remote sales teams.</div>
+            <div class="proj-tags"><span class="proj-tag">Java</span><span class="proj-tag">Kotlin</span><span class="proj-tag">Sheets API</span><span class="proj-tag">Content Providers</span></div>
+          </div>
+        </div>
+        <div class="home-indicator"><div class="home-bar" style="background:rgba(255,255,255,0.12)"></div></div>
+      </div>
+
+      <!-- ── EDUCATION APP ── -->
+      <div class="app-screen app-education" id="app-education">
+        <div class="app-topbar">
+          <button class="back-btn" onclick="closeApp('education')">‹</button>
+          <div class="app-topbar-title">Education</div>
+          <div class="app-topbar-icon">🎓</div>
+        </div>
+        <div class="app-content">
+          <div class="edu-card">
+            <div class="edu-year-badge">2019 – 2022</div>
+            <div class="edu-degree-title">Bachelor of Engineering<br>Computer Engineering</div>
+            <div class="edu-school-name">VPS College of Engineering and Technology<br>Lonavala, Maharashtra</div>
+          </div>
+          <div class="edu-card">
+            <div class="edu-year-badge">2017 – 2019</div>
+            <div class="edu-degree-title">Diploma in<br>Information Technology</div>
+            <div class="edu-school-name">Pravin Patil College of Diploma Engineering and Technology<br>Mumbai, Maharashtra</div>
+          </div>
+          <div class="mini-card" style="margin-top:4px">
+            <div class="mini-card-title">// HIGHLIGHTS</div>
+            <p>Computer Engineering background with strong grounding in OOP, data structures, algorithms, databases, and networking — applied daily in production Android and backend systems.</p>
+          </div>
+        </div>
+        <div class="home-indicator"><div class="home-bar" style="background:rgba(255,255,255,0.12)"></div></div>
+      </div>
+
+      <!-- ── CONTACT APP ── -->
+      <div class="app-screen app-contact" id="app-contact">
+        <div class="app-topbar">
+          <button class="back-btn" onclick="closeApp('contact')">‹</button>
+          <div class="app-topbar-title">Contact</div>
+          <div class="app-topbar-icon">📬</div>
+        </div>
+        <div class="app-content">
+          <div class="contact-avail">
+            <span class="avail-dot"></span>
+            <span class="avail-text">Open to opportunities</span>
+          </div>
+          <div class="contact-item" onclick="window.location='mailto:rajanvishwa10@gmail.com'">
+            <div class="c-icon" style="background:rgba(244,143,177,0.12)">📧</div>
+            <div><div class="c-label">EMAIL</div><div class="c-val">rajanvishwa10@gmail.com</div></div>
+          </div>
+          <div class="contact-item" onclick="window.location='tel:+919930720049'">
+            <div class="c-icon" style="background:rgba(129,199,132,0.12)">📱</div>
+            <div><div class="c-label">PHONE</div><div class="c-val">+91 9930720049</div></div>
+          </div>
+          <div class="contact-item" onclick="window.open('https://linkedin.com/in/rajanv049','_blank')">
+            <div class="c-icon" style="background:rgba(79,195,247,0.12)">💼</div>
+            <div><div class="c-label">LINKEDIN</div><div class="c-val">linkedin.com/in/rajanv049</div></div>
+          </div>
+          <div class="contact-item" onclick="window.open('https://github.com/rajanvishwa10','_blank')">
+            <div class="c-icon" style="background:rgba(255,255,255,0.06)">🐙</div>
+            <div><div class="c-label">GITHUB</div><div class="c-val">github.com/rajanvishwa10</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="c-icon" style="background:rgba(255,183,77,0.12)">📍</div>
+            <div><div class="c-label">LOCATION</div><div class="c-val">New Delhi / Mumbai, India</div></div>
+          </div>
+        </div>
+        <div class="home-indicator"><div class="home-bar" style="background:rgba(255,255,255,0.12)"></div></div>
+      </div>
+
+    </div><!-- /screen -->
+  </div><!-- /phone -->
+  <div class="name-tag">Pixel 8 Pro · Portfolio Edition</div>
+</div><!-- /phone-wrap -->
+
+<script>
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    document.getElementById('statusTime').textContent = h+':'+m;
+    document.getElementById('homeClock').textContent = h+':'+m;
+    const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('homeDate').textContent = days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Open / close apps
+  let currentApp = null;
+  function openApp(id) {
+    if (currentApp) return;
+    currentApp = id;
+    document.getElementById('homeScreen').classList.add('hidden');
+    const app = document.getElementById('app-'+id);
+    app.style.display = 'flex';
+    requestAnimationFrame(() => requestAnimationFrame(() => app.classList.add('open')));
+  }
+  function closeApp(id) {
+    const app = document.getElementById('app-'+id);
+    app.classList.remove('open');
+    setTimeout(() => {
+      app.style.display = 'none';
+      document.getElementById('homeScreen').classList.remove('hidden');
+      currentApp = null;
+    }, 340);
+  }
+
+  // Ripple on tap
+  document.querySelectorAll('.app-icon').forEach(icon => {
+    icon.addEventListener('click', function(e) {
+      const box = this.querySelector('.icon-box');
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      const rect = box.getBoundingClientRect();
+      const sz = Math.max(rect.width, rect.height);
+      r.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX-rect.left-sz/2}px;top:${e.clientY-rect.top-sz/2}px`;
+      box.appendChild(r);
+      setTimeout(() => r.remove(), 550);
+    });
+  });
+
+  // Swipe down on app screen to close
+  let touchStartY = 0;
+  document.querySelectorAll('.app-screen').forEach(app => {
+    app.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, {passive:true});
+    app.addEventListener('touchend', e => {
+      const delta = e.changedTouches[0].clientY - touchStartY;
+      if (delta > 60 && currentApp) closeApp(currentApp);
+    }, {passive:true});
+  });
+</script>
+</body>
+</html>
